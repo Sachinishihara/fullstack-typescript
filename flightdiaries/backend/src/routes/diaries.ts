@@ -1,13 +1,14 @@
-import express, { type Request, type Response } from 'express';
-import diaryService from '../services/diaryService.ts';
-import { type DiaryEntry, type NewDiaryEntry, type NonSensitiveDiaryEntry } from '../types.ts';
-import { newDiaryParser, errorMiddleware } from '../middleware.ts';
+import express, { Request, Response, NextFunction } from 'express';
+import diaryService from '../services/diaryService';
+import { NewEntrySchema } from '../utils';
+
+import { z } from 'zod';
+import { NewDiaryEntry, DiaryEntry } from '../types';
 
 const router = express.Router();
 
-router.get('/', (_req, res: Response<NonSensitiveDiaryEntry[]>) => {
-  const data = diaryService.getNonSensitiveEntries();
-  res.send(data);
+router.get('/', (_req, res: Response<DiaryEntry[]>) => {
+  res.send(diaryService.getNonSensitiveEntries());
 });
 
 router.get('/:id', (req, res) => {
@@ -20,8 +21,26 @@ router.get('/:id', (req, res) => {
   }
 });
 
-router.post('/', newDiaryParser, (req: Request<unknown, unknown, NewDiaryEntry>, res: Response<DiaryEntry>) => {  
-  const addedEntry = diaryService.addDiary(req.body);  
+const newDiaryParser = (req: Request, _res: Response, next: NextFunction) => { 
+  try {
+    NewEntrySchema.parse(req.body);
+    console.log(req.body);
+    next();
+  } catch (error: unknown) {
+    next(error);
+  }
+};
+
+const errorMiddleware = (error: unknown, _req: Request, res: Response, next: NextFunction) => { 
+  if (error instanceof z.ZodError) {
+    res.status(400).send({ error: error.issues });
+  } else {
+    next(error);
+  }
+};
+
+router.post('/', newDiaryParser, (req: Request<unknown, unknown, NewDiaryEntry>, res: Response<DiaryEntry>) => {
+  const addedEntry = diaryService.addDiary(req.body);
   res.json(addedEntry);
 });
 

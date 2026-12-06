@@ -1,5 +1,5 @@
-import { type Request, type Response, type NextFunction } from 'express';
-import { NewEntrySchema } from './types.ts';
+﻿import { type Request, type Response, type NextFunction } from 'express';
+import { NewEntrySchema } from './utils';
 import { z } from 'zod';
 
 export const newDiaryParser = (req: Request, _res: Response, next: NextFunction) => {
@@ -18,3 +18,4 @@ export const errorMiddleware = (error: unknown, _req: Request, res: Response, ne
     next(error);
   }
 };
+
