@@ -1,44 +1,59 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { BrowserRouter as Router, Route, Link, Routes } from "react-router-dom";
-import { Button, Divider, Container, Typography } from '@mui/material';
-
-import { apiBaseUrl } from "./constants";
-import { Patient } from "./types";
-
-import patientService from "./services/patients";
-import PatientListPage from "./components/PatientListPage";
+﻿import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { Container, Button, Alert } from '@mui/material';
+import type { NonSensitivePatient, Diagnosis } from './types';
+import patientService from './services/patients';
+import diagnosisService from './services/diagnoses';
+import PatientList from './components/PatientList';
+import PatientPage from './components/PatientPage';
+import { getError } from './utils';
 
 const App = () => {
-  const [patients, setPatients] = useState<Patient[]>([]);
+  const [patients, setPatients] = useState<NonSensitivePatient[]>([]);
+  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    void axios.get<void>(`${apiBaseUrl}/ping`);
+    patientService.getAll()
+      .then(setPatients)
+      .catch(error => setError(getError(error)));
 
-    const fetchPatientList = async () => {
-      const patients = await patientService.getAll();
-      setPatients(patients);
-    };
-    void fetchPatientList();
+    diagnosisService.getAll()
+      .then(setDiagnoses)
+      .catch(error => setError(getError(error)));
   }, []);
-  
+
   return (
-    <div className="App">
-      <Router>
-        <Container>
-          <Typography variant="h3" sx={{ marginBottom: "0.5em" }}>
-            Patientor
-          </Typography>
-          <Button component={Link} to="/" variant="contained" color="primary">
-            Home
-          </Button>
-          <Divider sx={{ marginY: 2 }} />
-          <Routes>
-            <Route path="/" element={<PatientListPage patients={patients} setPatients={setPatients} />} />
-          </Routes>
-        </Container>
-      </Router>
-    </div>
+    <BrowserRouter>
+      <Container>
+        <h1>Patientor</h1>
+
+        <Button component={Link} to="/" variant="contained">
+          Home
+        </Button>
+
+        {error && <Alert severity="error">{error}</Alert>}
+
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <PatientList
+                patients={patients}
+                onAdd={patient => setPatients(previous =>
+                  previous.concat(patient)
+                )}
+              />
+            }
+          />
+
+          <Route
+            path="/patients/:id"
+            element={<PatientPage diagnoses={diagnoses} />}
+          />
+        </Routes>
+      </Container>
+    </BrowserRouter>
   );
 };
 

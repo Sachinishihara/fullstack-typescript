@@ -93,19 +93,23 @@ const AddPatientForm = ({ onCancel, onSubmit }: Props) => {
         )}
         </Select>
 
-        <Grid container justifyContent="space-between" sx={{ marginTop: 2 }}>
-          <Grid size="auto">
+        <Grid>
+          <Grid item>
             <Button
               color="secondary"
               variant="contained"
+              style={{ float: "left" }}
               type="button"
               onClick={onCancel}
             >
               Cancel
             </Button>
           </Grid>
-          <Grid size="auto">
+          <Grid item>
             <Button
+              style={{
+                float: "right",
+              }}
               type="submit"
               variant="contained"
             >
